@@ -3,7 +3,7 @@
 --     Strings_Edit.Base64                         Luebeck            --
 --  Implementation                                 Autumn, 2014       --
 --                                                                    --
---                                Last revision :  18:40 01 Aug 2019  --
+--                                Last revision :  10:24 29 Nov 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -364,7 +364,7 @@ package body Strings_Edit.Base64 is
    end Write;
 
    function To_Base64 (Text : String) return String is
-      Result  : String (1..(Text'Length + 3 / 3) * 4);
+      Result  : String (1..((Text'Length + 2) / 3) * 4);
       Pointer : Integer     := 1;
       Bits    : Natural     := 0;
       Accum   : Unsigned_16 := 0;

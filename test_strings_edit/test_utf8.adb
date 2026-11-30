@@ -3,7 +3,7 @@
 --     Test_UTF8                                   Luebeck            --
 --  Test                                           Autumn, 2018       --
 --                                                                    --
---                                Last revision :  11:03 04 Dec 2025  --
+--                                Last revision :  19:19 03 Aug 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -39,6 +39,8 @@ use  Strings_Edit.UTF8.Maps.Constants;
 
 with Strings_Edit.UTF8.Normalization;
 use  Strings_Edit.UTF8.Normalization;
+
+with Strings_Edit.UTF8.NFKD_Quick_Check;
 
 procedure Test_UTF8 is
    function I (Code : Strings_Edit.UTF8.UTF8_Code_Point) return String
@@ -491,6 +493,40 @@ begin
          False,
          NFC
       );
+   end;
+   declare
+      use Strings_Edit.UTF8;
+      procedure Check
+                (  C : UTF8_Code_Point;
+                   E : NFKD_QC
+                )  is
+         R : constant NFKD_QC := NFKD_Quick_Check (C);
+      begin
+         if R /= E then
+            Raise_Exception
+            (  Data_Error'Identity,
+               (  "NFKD_Quick_Check "
+               &  Strings_Edit.Integers.Image (Integer (C), Base => 16)
+               &  " gives "
+               &  NFKD_QC'Image (R)
+               &  " /= "
+               &  NFKD_QC'Image (E)
+               &  " (expected)"
+            )  );
+         end if;
+      end Check;
+   begin
+      Check (16#00A0#,   No);
+      Check (16#0B5C#,   No);
+      Check (16#0B5D#,   No);
+      Check (16#2FA1D#,  No);
+      Check (16#77#,    Yes);
+      Check (16#03C9#,  Yes);
+      Check (16#1D6FA#,  No);
+      Check (16#1D6FB#,  No);
+      Check (16#1EE25#, Yes);
+      Check (16#F0#,    Yes);
+      Check (16#2FA1E#, Yes);
    end;
 exception
    when Error : others =>

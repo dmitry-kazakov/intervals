@@ -11,7 +11,7 @@
 <BODY bgcolor="#FFFFFF" link="#0000FF" vlink="#800000">
 <P align="center">
 <BIG><BIG><BIG><B>STRINGS EDIT</B></BIG></BIG><BR>
-<EM>version 3.11</EM><BR>
+<EM>version 3.13</EM><BR>
 by Dmitry A. Kazakov</BIG><BR>
 (<A HREF="mailto:mailbox@dmitry-kazakov.de">mailbox@dmitry-kazakov.de</A>)<br>
 <a href="http://www.dmitry-kazakov.de"><img border="0" src="home.jpg" alt="[Home]" width="40" height="40"></a>
@@ -208,10 +208,10 @@ can be here.</p>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px" colspan="2">Source distribution (any platform)</td>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px; border-top-style:none; border-top-width:medium">&nbsp;</td>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px; border-top-style:none; border-top-width:medium" colspan="2">
-<a href="http://www.dmitry-kazakov.de/ada/strings_3_11.tgz">strings_3_11.tgz</a> (<b>tar</b> + <b>gzip</b>, Windows users may use WinZip)</td>
+<a href="http://www.dmitry-kazakov.de/ada/strings_3_13.tgz">strings_3_13.tgz</a> (<b>tar</b> + <b>gzip</b>, Windows users may use WinZip)</td>
 		<td>&nbsp;</td>
 		<td align="center" colspan="4">
-		<a href="http://www.dmitry-kazakov.de/ada/strings_3_11.tgz">
+		<a href="http://www.dmitry-kazakov.de/ada/strings_3_13.tgz">
  <img src="download.jpg" align=middle alt="[Download]" width="29" height="29"></a></td>
 	</tr>
 </table>
@@ -1882,6 +1882,13 @@ of fi is fi itself. NFKC of fi is fi.</p>
 		Unicode</a> canonical combining class. Code points of the value 0 are 
 not reordered. The <b>Code</b> points with greater values are reordered in 
 ascending order when composed.</p>
+<blockquote>
+  <P><tt><font color="#0000FF">
+	<a name="Strings_Edit.UTF8.Normalization.NFKD_QC"></a>type </font>NFKD_QC<font color="#0000FF"> 
+	is</font> (No, Maybe, Yes);</tt></blockquote>
+<P>The type defines the <a href="http://www.unicode.org">
+		Unicode</a> NFKD quick check outcome. See
+<a href="#Strings_Edit.UTF8.NFKD_Quick_Check">Strings_Edit.UTF8.NFKD_Quick_Check</a>.</p>
 <P>The following subroutines are provided:</p>
 <blockquote>
   <P><tt><font color="#0000FF">function</font> Combining_Class<br>
@@ -2046,6 +2053,40 @@ buffer used to rearrange them. Data_Error is propagated when <b>Source</b> is im
 encoded. Layout_Error is propagated when <b>Pointer</b> is not in the range <b>
 Destination</b>'First..<b>Destination</b>'Last + 1 or there is no room for 
 output.</p>
+<blockquote>
+  <P><tt><font color="#0000FF"><a name="Strings_Edit.UTF8.NFKD_Quick_Check"></a>function</font> 
+	Strings_Edit.UTF8.NFKD_Quick_Check (<b>Value</b> : 
+	<a href="#Strings_Edit.UTF8.UTF8_Code_Point">UTF8_Code_Point</a>)<br>
+&nbsp; <font color="#0000FF">return</font>
+	<a href="#Strings_Edit.UTF8.Normalization.NFKD_QC">
+	Strings_Edit.UTF8.Normalization.NFKD_QC</a>;</tt></blockquote>
+<P>This function performs quick NFKD check on <b>Value</b>. The result indicated 
+whether the code point may occur in the compatibility decomposition form.</p>
+  <TABLE border="1" cellpadding="3" cellspacing="0">
+    <TR>
+      <TD><i>Implementation nodes</i>. The implementation is based on the 
+		decomposition mapping defined by the <a href="http://www.unicode.org">
+		Unicode</a> standard. Presently these mappings are specified in the
+		<a href="https://www.unicode.org/Public/UNIDATA/DerivedNormalizationProps.txt">
+		DerivedNormalizationProps.txt</a> file which can be downloaded at the link. In case of future changes 
+		and extensions of this file, the subdirectory <i>
+		test_strings_edit</i> contains a an utility program <i>
+		strings_edit-utf8-nfkd_qc_generator.adb</i> which can be used to adjust 
+		the implementation of the function. In order to do this, the utility must 
+		be built. Using GNAT Ada compiler for instance:<blockquote>
+		<p><tt>&gt;gnatmake -I 
+		../ strings_edit-utf8-nfkd_qc_generator.adb</tt></p>
+		</blockquote>
+		<p>Then it is called as follows:</p>
+		<blockquote>
+		<p><tt>&gt;strings_edit-utf8-nfkd_qc_generator 
+		../strings_edit-utf8-nfkd_quick_check.adb DerivedNormalizationProps.txt</tt></p>
+		</blockquote>
+		<p>This will replace the internal representation of <a href="http://www.unicode.org">
+		Unicode</a> case mappings in the source code of the function body.</TD>
+    </TR>
+  </TABLE>
+
 <h3><a name="7.8.4"></a>7.8.4. Comparisons</h3>
 <blockquote>
   <P><tt><font color="#0000FF">function</font> Compare_Decomposed<br>
@@ -4597,6 +4638,87 @@ element in the <b>Encoded</b> stream is illegal according to <b>
 Method</b>. The discrimiant <b>Encoding_Default</b> is the character used to 
 represent code points which have no correspondence in the encoding <b>Method</b>.</p>
 
+<h3><a name="10.5"></a>10.5. Unbounded string streams</h3>
+<P><a name="Strings_Edit.Unbounded_String_Streams"></a>The package
+<a href="#Strings_Edit.UTF8.Recoding_Streams">Strings_Edit.Unbounded_String_Streams</a> provides 
+a stream backed by an unbounded string.<br>
+&nbsp;<table border="1" cellspacing="0" cellpadding="5">
+<tr>
+	<td><i>Note, this implementation requires that Stream_Element'Size be a 
+	multiple of Character'Size and the latter be a multiple of Storage_Element'Size. </i></td>
+</tr>
+</table>
+
+<blockquote>
+	<P><tt><font color="#0000FF">
+	<a name="Strings_Edit.UTF8.Recoding_Streams.Unbounded_String_Stream"></a>type</font> 
+	Unbounded_String_Stream <font color="#0000FF">is new</font> Root_Stream_Type
+	<font color="#0000FF">with record</font><br>
+&nbsp;&nbsp; Position : Positive := <font color="#800000">1</font>;<br>
+&nbsp;&nbsp; Data&nbsp;&nbsp;&nbsp;&nbsp; : Unbounded_String;<br>
+	<font color="#0000FF">end record</font>;</tt></blockquote>
+<P>The field <i>Position</i> is the position at which the string is to be read. The 
+field <i>Data</i> is the string backing the stream. When written stream elements 
+are appended to <i>Data</i>. Where read they are 
+taken from <i>Data</i> at <i>Position</i> and then <i>Position</i> is advanced. Note that initially the position is set to 1.<blockquote>
+		<P><tt><font color="#0000FF">function</font> Get_Size (<b>Stream</b> : 
+		<a href="#Strings_Edit.UTF8.Recoding_Streams.Unbounded_String_Stream">Ubounded_String_Stream</a>)<br>
+&nbsp;&nbsp; <font color="#0000FF">return</font> Stream_Element_Count;</tt></blockquote>
+	<P>This function returns number of stream elements available to write or to read.</p>
+<blockquote>
+		<P><tt><font color="#0000FF">procedure</font> Rewind (<b>Stream</b> :
+		<font color="#0000FF">in out</font> 
+		<a href="#Strings_Edit.UTF8.Recoding_Streams.Unbounded_String_Stream">Ubounded_String_Stream</a>);</tt></blockquote>
+	<P>This procedure sets <b>Stream</b> Position to 1. This operation undoes 
+	read operations done before.</p>
+
+	<blockquote>
+		<P><tt><font color="#0000FF">function</font> Unread (<b>Stream</b> : 
+		<a href="#Strings_Edit.UTF8.Recoding_Streams.Unbounded_String_Stream">Ubounded_String_Stream</a>) <font color="#0000FF">return</font> String;</tt></blockquote>
+	<P>This function returns contents of <b>Stream</b> available to read.</p>
+
+<hr>
+
+<P align="right">
+<A name="11"></A><a href="#10"><IMG src="prev.gif"
+    alt="[Back]" width="29" height="29"></a><A
+    href="#17"><IMG src="index.gif" alt="[TOC]" width="29"
+    height="29"></A><a href="#12"><IMG
+    src="next.gif" alt="[Next]" width="29" height="29"></a><H2>11. 
+Lexicographical comparisons</H2>
+<P><a name="Strings_Edit.Lexicographical_Order"></a>The package
+<a href="#Strings_Edit.Lexicographical_Order">Strings_Edit.Lexicographical_Order</a> provides 
+comparisons of strings using lexicographical order. The package provides the 
+following types:</p><blockquote>
+	<P><tt><font color="#0000FF">
+	<a name="Strings_Edit.Lexicographical_Order.Precedence"></a>type</font> Precedence <font color="#0000FF">is</font> 
+	(Less, Equal, Greater);</tt></blockquote>
+<P>and the following operations:</p><blockquote>
+	<P><tt><font color="#0000FF">function</font> Compare_Textually (<b>Left</b>,
+	<b>Right</b> : String) <font color="#0000FF">return</font> 
+	<a href="#Strings_Edit.Lexicographical_Order.Precedence">Precedence</a>;</tt></blockquote>
+<P>This function compares two strings as texts. If strings contain chains of 
+digits. These are logically replaced by single symbol considered 
+lexicographically greater than a non-numeric character. Thus strings <i>ab123</i> 
+and <i>ab44</i> are considered same. The string <i>abc</i> precedes <i>ab1</i>. 
+On the basis of this function Boolean-valued comparisons are defined:</p><blockquote>
+	<P><tt><font color="#0000FF">function</font> Textually_Equal (<b>Left</b>, <b>
+	Right</b> : String) <font color="#0000FF">return</font> Boolean;<br>
+	<font color="#0000FF">function</font> Textually_Less&nbsp; (<b>Left</b>, <b>
+	Right</b> : String) <font color="#0000FF">return</font> Boolean;</tt></blockquote>
+<P>Another operation:<blockquote>
+	<P><tt><font color="#0000FF">function</font> Compare_Lexicographically (<b>Left</b>,
+	<b>Right</b> : String) <font color="#0000FF">return</font> 
+	<a href="#Strings_Edit.Lexicographical_Order.Precedence">Precedence</a>;</tt></blockquote>
+<P>This function compares two strings lexicographically. Chains of digits are 
+compared numerically, as decimal numbers. This the string <i>ab44</i> precedes <i>ab0123</i>. 
+On the basis of this function Boolean-valued comparisons are defined:</p><blockquote>
+	<P><tt><font color="#0000FF">function</font> Lexicographically_Equal (<b>Left</b>,
+	<b>Right</b> : String) <font color="#0000FF">return</font> Boolean;<br>
+	<font color="#0000FF">function</font> Lexicographically_Less&nbsp; (<b>Left</b>,
+	<b>Right</b> : String) <font color="#0000FF">return</font> Boolean;</tt></blockquote>
+</p>
+
 <hr>
 
 <P align="right">
@@ -6727,7 +6849,7 @@ is propagated. Also Data_Error indicates a syntax error. End_Error is raised whe
     <TD>The basic string I/O</TD>
   </tr>
 	<tr>
-    <TD rowspan="68" bgcolor="#C0C0C0" style="border-right-style: none; border-right-width: medium">&nbsp;&nbsp;&nbsp;&nbsp;<p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
+    <TD rowspan="70" bgcolor="#C0C0C0" style="border-right-style: none; border-right-width: medium">&nbsp;&nbsp;&nbsp;&nbsp;<p>&nbsp;&nbsp;&nbsp;&nbsp;</p>
 	&nbsp;&nbsp;&nbsp;&nbsp;</TD>
     <TD colspan="5" style="border-left-style: solid; border-left-width: 1px"><a href="#Strings_Edit.Base64">Base64</a></TD>
     <TD><a href="https://tools.ietf.org/html/rfc4648">RFC 4648</a> implementation</TD>
@@ -6872,12 +6994,18 @@ object identifiers (OID)</TD>
 	Unsigned_64)</TD>
   </tr>
   <TR>
+    <TD colspan="5" style="border-left-style: solid; border-left-width: 1px">
+	<a href="#Strings_Edit.UTF8.Recoding_Streams.Unbounded_String_Stream">
+	Unbounded_String_Stream</a></TD>
+    <TD>Stream I/O to and from an unbounded string</TD>
+  </TR>
+  <TR>
     <TD colspan="5" style="border-left-style: solid; border-left-width: 1px"><a href="#Strings_Edit.UTF8">UTF8</a></TD>
     <TD>The base UTF-8 package. UTF-8 string length, skipping UTF-8 encoded
       characters</TD>
   </TR>
   <TR>
- <TD rowspan="37" bgcolor="#C0C0C0" style="border-left-style: none; border-left-width: medium; borIRIIRIeht-width:medium">&nbsp;</TD>
+ <TD rowspan="38" bgcolor="#C0C0C0" style="border-left-style: none; border-left-width: medium; borIRIIRIeht-width:medium">&nbsp;</TD>
     <TD colspan="4" style="border-left-style: solid; border-left-width: 1px"><a href="#Strings_Edit.UTF8.Blocks">Blocks</a></TD>
     <TD>Ranges of code points defined by the Unicode standard</TD>
   </TR>
@@ -6966,6 +7094,11 @@ object identifiers (OID)</TD>
   <TR>
     <TD colspan="4" style="border-left-style: solid; border-left-width: 1px"><a href="#Strings_Edit.UTF8.Mapping">Mapping</a></TD>
     <TD>Unicode case mapping</TD>
+  </TR>
+  <TR>
+    <TD colspan="4" style="border-left-style: solid; border-left-width: 1px">
+	<a href="#Strings_Edit.UTF8.NFKD_Quick_Check">NFKD_Quick_Check</a></TD>
+    <TD>NFKD_QC evaluation</TD>
   </TR>
   <TR>
     <TD colspan="4" style="border-left-style: solid; border-left-width: 1px">
@@ -7132,6 +7265,19 @@ The following versions were tested with the compilers:</i>
 <i>GNAT Community 2018 (20180523-73)</i></li>
 	<li><i>GNAT 8-12</i></li>
   </ul>
+<P>
+Changes (30 November 2026) to the version 3.12:<ul>
+	<li>The package Strings_Edit.Unbounded_String_Stream provides stream backed 
+	by an unbounded string;</li>
+	<li>Bug fix in Strings_Edit.Base64.To_Base64 (too big intermediate buffer 
+	allocated);</li>
+	<li>Bug fix in Strings_Edit.Distinguished_Names error handling.</li>
+	</ul>
+<P>
+Changes (4 August 2026) to the version 3.11:<ul>
+	<li>The function Strings_Edit.UTF8.NFKD_Quick_Check was added to perform 
+	quick NFKD Unicode check.</li>
+	</ul>
 <P>
 Changes (29 March 2026) to the version 3.10:<ul>
 	<li>The Size functions were added to Strings_Edit.UTF8 to calculate the 
@@ -7433,11 +7579,12 @@ The reason was to reuse a preinstantiated version of Integer_Edit within Float_E
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#7.10
 .1">7.10.1. Sets</A><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#7.10
-.2">7.10.2. Maps</A><BR>
+.2">7.10.2. Maps</A><br>
+&nbsp;&nbsp;
+&nbsp;&nbsp;&nbsp; <A href="#7.10
+.3">7.10.3. Constants</A><BR>
 </td>
 <td valign="top">
-&nbsp;&nbsp;&nbsp; <A href="#7.10
-.3">7.10.3. Constants</A><br>
 &nbsp;&nbsp;&nbsp; <A href="#7.11
 ">7.11. 8-bit encodings</A><BR>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#7.11
@@ -7492,7 +7639,8 @@ The reason was to reuse a preinstantiated version of Integer_Edit within Float_E
 &nbsp;&nbsp;&nbsp; <A href="#10.1">10.1. Signed integers stream I/O</A><br>
 &nbsp;&nbsp;&nbsp; <A href="#10.2">10.2. Unsigned integers stream I/O</A><br>
 &nbsp;&nbsp;&nbsp; <A href="#10.3">10.3. Modular numbers stream I/O</A><br>
-&nbsp;&nbsp;&nbsp; <A href="#10.4">10.4. Recoding UTF-8 streams</A></td>
+&nbsp;&nbsp;&nbsp; <A href="#10.4">10.4. Recoding UTF-8 streams</A><br>
+&nbsp;&nbsp;&nbsp; <a href="#10.5">10.5. Unbounded_string streams</a></td>
 <td valign="top">
 <b><big><big>11</big></big></b> <A href="#11"><big>Lexicographical comparisons</big></A>
 <hr>

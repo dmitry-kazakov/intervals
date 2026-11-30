@@ -23,18 +23,19 @@
 --  executable file might be covered by the GNU Public License.       --
 --____________________________________________________________________--
 
-with Ada.Exceptions;        use Ada.Exceptions;
-with Ada.Streams;           use type Ada.Streams.Stream_Element_Offset;
-with Ada.Text_IO;           use Ada.Text_IO;
-with Strings_Edit.Quoted;   use Strings_Edit.Quoted;
-with Strings_Edit.Streams;  use Strings_Edit.Streams;
+with Ada.Exceptions;         use Ada.Exceptions;
+with Ada.Streams;            use type Ada.Streams.Stream_Element_Offset;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
+with Ada.Text_IO;            use Ada.Text_IO;
+with Strings_Edit.Quoted;    use Strings_Edit.Quoted;
+with Strings_Edit.Streams;   use Strings_Edit.Streams;
 
 with Ada.Characters.Latin_1;
 with Interfaces;
-with Strings_Edit.Integers;
 with Strings_Edit.Streams.Integers;
 with Strings_Edit.Streams.Naturals;
 with Strings_Edit.Streams.Unsigneds_32;
+with Strings_Edit.Unbounded_String_Streams;
 with Strings_Edit.UTF8.Handling;
 with Strings_Edit.UTF8.Recoding_Streams;
 
@@ -77,7 +78,6 @@ begin
       end loop;
    end;
    declare
-      use Ada.Streams;
       use Interfaces;
       use Strings_Edit.Streams.Unsigneds_32;
       S : aliased String_Stream (30);
@@ -103,7 +103,6 @@ begin
 ------------------------------------------------------------------------
    declare
       use Ada.Streams;
-      use Interfaces;
       use Strings_Edit.Streams.Integers;
       Value   : Integer;
       Buffer  : Stream_Element_Array (1..80);
@@ -137,7 +136,6 @@ begin
       end loop;
    end;
    declare
-      use Ada.Streams;
       use Strings_Edit.Streams.Integers;
       S : aliased String_Stream (30);
       Value : Integer;
@@ -195,7 +193,6 @@ begin
       end loop;
    end;
    declare
-      use Ada.Streams;
       use Strings_Edit.Streams.Naturals;
       S : aliased String_Stream (30);
       Value : Natural;
@@ -287,6 +284,156 @@ begin
          )  );
       end if;
    end;
+------------------------------------------------------------------------
+--
+-- Unbounded String Stream
+--
+   declare
+      use Interfaces;
+      use Strings_Edit.Streams.Unsigneds_32;
+      use Strings_Edit.Unbounded_String_Streams;
+      S : aliased Unbounded_String_Stream;
+      Value : Unsigned_32;
+   begin
+      for Number in Unsigned_32 range 0..100_000 loop
+         S.Data := Null_Unbounded_String;
+         Output (S'Access, Number);
+         Rewind (S);
+         Value := Input (S'Access);
+         if Value /= Number then
+            Raise_Exception
+            (  Constraint_Error'Identity,
+               (  "Stream input"
+               &  Unsigned_32'Image (Value)
+               &  " /="
+               &  Unsigned_32'Image (Number)
+               &  " output"
+            )  );
+         end if;
+      end loop;
+   end;
+------------------------------------------------------------------------
+   declare
+      use Strings_Edit.Streams.Integers;
+      use Strings_Edit.Unbounded_String_Streams;
+      S : aliased Unbounded_String_Stream;
+      Value : Integer;
+   begin
+      for Number in Integer range -50_000..50_000 loop
+         S.Data := Null_Unbounded_String;
+         Output (S'Access, Number);
+         Rewind (S);
+         Value := Input (S'Access);
+         if Value /= Number then
+            Raise_Exception
+            (  Constraint_Error'Identity,
+               (  "Stream input"
+               &  Integer'Image (Value)
+               &  " /="
+               &  Integer'Image (Number)
+               &  " output"
+            )  );
+         end if;
+      end loop;
+   end;
+------------------------------------------------------------------------
+   declare
+      use Strings_Edit.Unbounded_String_Streams;
+      use Strings_Edit.Streams.Naturals;
+      S : aliased Unbounded_String_Stream;
+      Value : Natural;
+   begin
+      for Number in Natural range 0..100_000 loop
+         S.Data := Null_Unbounded_String;
+         Output (S'Access, Number);
+         Rewind (S);
+         Value := Input (S'Access);
+         if Value /= Number then
+            Raise_Exception
+            (  Constraint_Error'Identity,
+               (  "Stream input"
+               &  Integer'Image (Value)
+               &  " /="
+               &  Integer'Image (Number)
+               &  " output"
+            )  );
+         end if;
+      end loop;
+   end;
+------------------------------------------------------------------------
+   declare
+      use Strings_Edit.Unbounded_String_Streams;
+      S : aliased Unbounded_String_Stream;
+      C : Character;
+   begin
+      Character'Write (S'Access, 'a');
+      Rewind (S);
+      Character'Read (S'Access, C);
+      if C /= 'a' then
+         Raise_Exception (Constraint_Error'Identity, "Read error");
+      end if;
+   end;
+   declare
+      use Strings_Edit.Unbounded_String_Streams;
+      S : aliased Unbounded_String_Stream;
+      C : Character;
+      T : String (1..5);
+   begin
+      S.Data := To_Unbounded_String ("abcdef");
+      Character'Read (S'Access, C);
+      if C /= 'a' or else Get_Size (S) /= 5 then
+         Raise_Exception (Constraint_Error'Identity, "Read error");
+      end if;
+      String'Read (S'Access, T);
+      if T /= "bcdef" or else Get_Size (S) /= 0 then
+         Raise_Exception (Constraint_Error'Identity, "Read error");
+      end if;
+      S.Data := Null_Unbounded_String;
+      Character'Write (S'Access, '1');
+      String'Write (S'Access, "23456");
+      if To_String (S.Data) /= "123456" then
+         Raise_Exception (Constraint_Error'Identity, "Write error");
+      end if;
+   end;
+------------------------------------------------------------------------
+   declare
+      use Ada.Characters.Latin_1;
+      use Strings_Edit.Unbounded_String_Streams;
+      use Strings_Edit.UTF8.Handling;
+      use Strings_Edit.UTF8.Recoding_Streams;
+      Encoded : aliased Unbounded_String_Stream;
+      Decoded : aliased Recoding_Stream
+                        (  Encoded'Access,
+                           Windows_1252,
+                           Character'Pos ('?'),
+                           '?'
+                        );
+      Text_1 : constant String := "L" & LC_U_Diaeresis & "beck";
+      Text_2 : String (1..7);
+   begin
+      String'Write (Decoded'Access, To_UTF8 (Text_1));
+      if To_String (Encoded.Data) /= Text_1 then
+         Raise_Exception
+         (  Constraint_Error'Identity,
+            (  "Recoding write error: "
+            &  Quote (To_String (Encoded.Data))
+            &  ", written "
+            &  Quote (Text_1)
+         )  );
+      end if;
+      Rewind (Encoded);
+      String'Read (Decoded'Access, Text_2);
+      if To_UTF8 (Text_1) /= Text_2 then
+         Raise_Exception
+         (  Constraint_Error'Identity,
+            (  "Recoding read error: "
+            &  Quote (Text_1)
+            &  ", read "
+            &  Quote (Text_2)
+         )  );
+      end if;
+   end;
+
    Put_Line ("... Done");
 exception
    when Error : others =>

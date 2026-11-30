@@ -3,7 +3,7 @@
 --     Strings_Edit.UTF8.Normalization             Luebeck            --
 --  Interface                                      Autumn, 2025       --
 --                                                                    --
---                                Last revision :  11:03 04 Dec 2025  --
+--                                Last revision :  19:19 03 Aug 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -41,6 +41,11 @@ package Strings_Edit.UTF8.Normalization is
 -- Canonical_Combining_Class -- The canonical combining class
 --
    type Canonical_Combining_Class is range 0..254;
+--
+-- NFKD_QC -- The compatibility decomposition form property. It tells if
+--            the code point can occur in the NFKC.
+--
+   type NFKD_QC is (No, Maybe, Yes);
 --
 -- Combining_Class
 --

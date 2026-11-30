@@ -75,6 +75,8 @@ project Strings_Edit is
           "strings_edit-streams-unsigneds_32.ads",
           "strings_edit-streams-unsigneds_64.ads",
           "strings_edit-text_edit.adb",
+          "strings_edit-unbounded_string_streams.adb",
+          "strings_edit-unbounded_string_streams.ads",
           "strings_edit-utf8-handling.adb",
           "strings_edit-utf8-handling.ads", 
           "strings_edit-utf8-categorization.adb", 
@@ -113,6 +115,8 @@ project Strings_Edit is
           "strings_edit-utf8-maps-constants.ads",
           "strings_edit-utf8-mapping.adb",
           "strings_edit-utf8-mapping.ads", 
+          "strings_edit-utf8-nfkd_quick_check.adb", 
+          "strings_edit-utf8-nfkd_quick_check.ads", 
           "strings_edit-utf8-radix50.adb",
           "strings_edit-utf8-radix50.ads",
           "strings_edit-utf8-recoding_streams.adb",
@@ -156,7 +160,9 @@ project Strings_Edit is
    case Arch is
       when "auto" =>
          case Target_Triplet is
-            when "aarch64-linux-gnu" =>
+            when "aarch64-linux-gnu"   |
+                 "aarch64-linux"       |
+                 "aarch64-darwin"      =>
                Arch := "aarch64";
             when "arm-linux"           |
                  "arm-linux-gnueabi"   |
@@ -205,6 +211,7 @@ project Strings_Edit is
       when "auto" =>
          case Target_Triplet is
             when "aarch64-linux-gnu"   |
+                 "aarch64-linux"       |
                  "arm-linux"           |
                  "arm-linux-gnueabi"   |
                  "arm-linux-gnueabihf" |
@@ -220,7 +227,8 @@ project Strings_Edit is
                Target_OS := "Linux";
             when "x86_64-apple-darwin" |
                  "x86_64-darwin"       |
-                 "x86-darwin"          =>
+                 "x86-darwin"          |
+                 "aarch64-darwin"      =>
                Target_OS := "OSX";
             when "x86_64-freebsd"      |
                  "i686-freebsd"        =>

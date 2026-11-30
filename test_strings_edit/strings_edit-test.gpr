@@ -5,6 +5,7 @@ project Strings_Edit.Test is
    for Main use
        (  "strings_edit-utf8-categorization_generator.adb",
           "strings_edit-utf8-mapping_generator.adb",
+          "strings_edit-utf8-nfkd_qc_generator.adb",
           "strings_edit-utf8-normalization_generator.adb",
           "test_base64.adb",
           "test_chacha20.adb",
@@ -41,6 +42,7 @@ project Strings_Edit.Test is
    for Source_Files use
        (  "strings_edit-utf8-categorization_generator.adb",
           "strings_edit-utf8-mapping_generator.adb",
+          "strings_edit-utf8-nfkd_qc_generator.adb",
           "strings_edit-utf8-normalization_generator.adb",
           "test_base64.adb",
           "test_chacha20.adb",

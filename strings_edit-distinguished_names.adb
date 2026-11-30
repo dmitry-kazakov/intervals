@@ -3,7 +3,7 @@
 --     Strings_Edit.Distinguished_Names            Luebeck            --
 --                                                 Spring, 2019       --
 --  Implementation                                                    --
---                                Last revision :  18:40 01 Aug 2019  --
+--                                Last revision :  10:24 29 Nov 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -69,7 +69,7 @@ package body Strings_Edit.Distinguished_Names is
       loop
          for Attribute in Positive'Range loop
             declare
-               Start : Integer;
+               Start : Integer := Index;
             begin
                case Source (Index) is
                   when 'A'..'Z' | 'a'..'z' =>
