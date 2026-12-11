@@ -3,7 +3,7 @@
 --     Test_Base64                                 Luebeck            --
 --  Test                                           Autumn, 2014       --
 --                                                                    --
---                                Last revision :  13:32 28 Jan 2022  --
+--                                Last revision :  17:12 04 Dec 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -181,19 +181,22 @@ procedure Test_Base64 is
       end;
    end Check_1;
 
-   procedure Check_2 (Encoded, Plain : String) is
+   procedure Check_2
+             (  Encoded, Plain : String;
+                Relaxed        : Boolean := False
+             )  is
    begin
-      if From_Base64 (Encoded) /= Plain then
-         Raise_Exception
-         (  Data_Error'Identity,
-            (  "Decoding '"
-            &  Encoded
-            &  "' error, got '"
-            &  From_Base64 (Encoded)
-            &  "', expected '"
-            &  Plain
-            &  '''
-         )  );
+      if From_Base64 (Encoded, Relaxed) /= Plain then
+         Put_Line
+         (  "Decoding '"
+         &  Encoded
+         &  "' error, got '"
+         &  From_Base64 (Encoded, Relaxed)
+         &  "', expected '"
+         &  Plain
+         &  '''
+         );
+         raise Data_Error;
       end if;
    end Check_2;
 begin
@@ -203,7 +206,17 @@ begin
      +"51 fe cd 08 9d 01 d4 54 b0 88 88 95 e4 ea 12 8b d1 eb 08 c0 6a"
      +"b5 03 c3 99 d7 9f db 5a 9f 64 19")
    );
-
+--
+-- RFC 4648 test vectors
+--
+   Check_1 ("", "");
+   Check_1 ("f", "Zg==");
+   Check_1 ("fo", "Zm8=");
+   Check_1 ("foo", "Zm9v");
+   Check_1 ("foob", "Zm9vYg==");
+   Check_1 ("fooba", "Zm9vYmE=");
+   Check_1 ("foobar", "Zm9vYmFy");
+------------------------------------------------------------------------
    Check_1 ("Man",                  "TWFu");
    Check_1 ("sure.",                "c3VyZS4=");
    Check_1 ("asure.",               "YXN1cmUu");
@@ -318,6 +331,83 @@ begin
      "T8ft5hMgLfCe7Bdkz/0TFBt2umSsxVG2zRMKk7H9QwmgC0Rsd0VDC+XtcLJ23AhK"&
      "W3Nfwfx/Y3D4uco8mAZf/ZjR5OZhXwmPbBiGmJzLP3N7Pzj1pwkg7qVjHP+LptGM"&
      "6PSEPZk4D8zgUgP5GAUjdjneUs6O+6Zu9U/D"
+   );
+   Check_2
+   ( "VggV2VzdAIECpxbS0VRMDQ3MzE1MBNGZW5zdGVya29udGFrdCBTw7xkAgEMYOhLR"&
+     "VEwODM1MTYzD1RoZXJtb3N0YXQgV2VzdAIBEG5pTEtGMDAzMTM1Nw9UaGVybW9zd"&
+     "GF0IFPDvHICARBbFkxLRjAwMzUzNDgOVGhlcm1vc3RhdCBPc3QDAxClnkxFUTExN"&
+     "TI0MzYQV2FuZHRoZXJtb3N0YXQgMQMEEIZaTEtGMDAyODg2NxJGZW5zdGVya29ud"&
+     "GFrdCBPc3QDAQxg6UtFUTA4MzUxNjQOVGhlcm1vc3RhdCBPc3QEBBoCWE9FUTEzN"&
+     "jk4NjkSRmVuc3RlcmtvbnRha3QgT3N0BAEQWxpMS0YwMDM1MzM5D1RoZXJtb3N0Y"&
+     "XQgV2VzdAUECoJyS0VRMDQ2MzYwMBNGZW5zdGVya29udGFrdCBXZXN0BQEMX1JLR"&
+     "VEwODM0ODk2D1RoZXJtb3N0YXQgTm9yZAUBC0MSS0VRMDQ0OTAzOQ5UaGVybW9zd"&
+     "GF0IE9zdAYEEJl6TEVRMTE1ODExMxNGZW5zdGVya29udGFrdCBXZXN0BgENBS1LR"&
+     "VEwOTkzNDYyD1RoZXJtb3N0YXQgV2VzdAcED2jkTEVRMTA3MzkxMRNGZW5zdGVya"&
+     "29udGFrdCBXZXN0BwE==",
+      To_String (
+     +"56 08 15 d9 5c dd 00 81 02 a7 16 d2 d1 54 4c 0d 0d cc cc 4d 4c"
+     +"04 d1 99 5b 9c dd 19 5c 9a db db 9d 18 5a dd 08 14 f0 ef 19 00"
+     +"80 43 18 3a 12 d1 54 4c 0e 0c cd 4c 4d 8c c3 d5 1a 19 5c 9b 5b"
+     +"dc dd 18 5d 08 15 d9 5c dd 00 80 44 1b 9a 53 12 d1 8c 0c 0c cc"
+     +"4c cd 4d c3 d5 1a 19 5c 9b 5b dc dd 18 5d 08 14 f0 ef 1c 80 80"
+     +"44 16 c5 93 12 d1 8c 0c 0c cd 4c cd 0e 03 95 1a 19 5c 9b 5b dc"
+     +"dd 18 5d 08 13 dc dd 00 c0 c4 29 67 93 11 54 4c 4c 4d 4c 8d 0c"
+     +"cd 84 15 d8 5b 99 1d 1a 19 5c 9b 5b dc dd 18 5d 08 0c 40 c1 04"
+     +"21 96 93 12 d1 8c 0c 0c 8e 0e 0d 8d c4 91 99 5b 9c dd 19 5c 9a"
+     +"db db 9d 18 5a dd 08 13 dc dd 00 c0 43 18 3a 52 d1 54 4c 0e 0c"
+     +"cd 4c 4d 8d 03 95 1a 19 5c 9b 5b dc dd 18 5d 08 13 dc dd 01 01"
+     +"06 80 96 13 d1 54 4c 4c cd 8e 4e 0d 8e 44 91 99 5b 9c dd 19 5c"
+     +"9a db db 9d 18 5a dd 08 13 dc dd 01 00 44 16 c6 93 12 d1 8c 0c"
+     +"0c cd 4c cc ce 43 d5 1a 19 5c 9b 5b dc dd 18 5d 08 15 d9 5c dd"
+     +"01 41 02 a0 9c 92 d1 54 4c 0d 0d 8c cd 8c 0c 04 d1 99 5b 9c dd"
+     +"19 5c 9a db db 9d 18 5a dd 08 15 d9 5c dd 01 40 43 17 d4 92 d1"
+     +"54 4c 0e 0c cd 0e 0e 4d 83 d5 1a 19 5c 9b 5b dc dd 18 5d 08 13"
+     +"9b dc 99 01 40 42 d0 c4 92 d1 54 4c 0d 0d 0e 4c 0c ce 43 95 1a"
+     +"19 5c 9b 5b dc dd 18 5d 08 13 dc dd 01 81 04 26 5e 93 11 54 4c"
+     +"4c 4d 4e 0c 4c 4c c4 d1 99 5b 9c dd 19 5c 9a db db 9d 18 5a dd"
+     +"08 15 d9 5c dd 01 80 43 41 4b 52 d1 54 4c 0e 4e 4c cd 0d 8c 83"
+     +"d5 1a 19 5c 9b 5b dc dd 18 5d 08 15 d9 5c dd 01 c1 03 da 39 13"
+     +"11 54 4c 4c 0d cc ce 4c 4c 44 d1 99 5b 9c dd 19 5c 9a db db 9d"
+     +"18 5a dd 08 15 d9 5c dd 01 c0")
+   );
+   Check_2
+   ( "VggV2VzdAIECpxbS0VRMDQ3MzE1MBNGZW5zdGVya29udGFrdCBTw7xkAgEMYOhLR"&
+     "VEwODM1MTYzD1RoZXJtb3N0YXQgV2VzdAIBEG5pTEtGMDAzMTM1Nw9UaGVybW9zd"&
+     "GF0IFPDvHICARBbFkxLRjAwMzUzNDgOVGhlcm1vc3RhdCBPc3QDAxClnkxFUTExN"&
+     "TI0MzYQV2FuZHRoZXJtb3N0YXQgMQMEEIZaTEtGMDAyODg2NxJGZW5zdGVya29ud"&
+     "GFrdCBPc3QDAQxg6UtFUTA4MzUxNjQOVGhlcm1vc3RhdCBPc3QEBBoCWE9FUTEzN"&
+     "jk4NjkSRmVuc3RlcmtvbnRha3QgT3N0BAEQWxpMS0YwMDM1MzM5D1RoZXJtb3N0Y"&
+     "XQgV2VzdAUECoJyS0VRMDQ2MzYwMBNGZW5zdGVya29udGFrdCBXZXN0BQEMX1JLR"&
+     "VEwODM0ODk2D1RoZXJtb3N0YXQgTm9yZAUBC0MSS0VRMDQ0OTAzOQ5UaGVybW9zd"&
+     "GF0IE9zdAYEEJl6TEVRMTE1ODExMxNGZW5zdGVya29udGFrdCBXZXN0BgENBS1LR"&
+     "VEwOTkzNDYyD1RoZXJtb3N0YXQgV2VzdAcED2jkTEVRMTA3MzkxMRNGZW5zdGVya"&
+     "29udGFrdCBXZXN0BwE=",
+      To_String (
+     +"56 08 15 d9 5c dd 00 81 02 a7 16 d2 d1 54 4c 0d 0d cc cc 4d 4c"
+     +"04 d1 99 5b 9c dd 19 5c 9a db db 9d 18 5a dd 08 14 f0 ef 19 00"
+     +"80 43 18 3a 12 d1 54 4c 0e 0c cd 4c 4d 8c c3 d5 1a 19 5c 9b 5b"
+     +"dc dd 18 5d 08 15 d9 5c dd 00 80 44 1b 9a 53 12 d1 8c 0c 0c cc"
+     +"4c cd 4d c3 d5 1a 19 5c 9b 5b dc dd 18 5d 08 14 f0 ef 1c 80 80"
+     +"44 16 c5 93 12 d1 8c 0c 0c cd 4c cd 0e 03 95 1a 19 5c 9b 5b dc"
+     +"dd 18 5d 08 13 dc dd 00 c0 c4 29 67 93 11 54 4c 4c 4d 4c 8d 0c"
+     +"cd 84 15 d8 5b 99 1d 1a 19 5c 9b 5b dc dd 18 5d 08 0c 40 c1 04"
+     +"21 96 93 12 d1 8c 0c 0c 8e 0e 0d 8d c4 91 99 5b 9c dd 19 5c 9a"
+     +"db db 9d 18 5a dd 08 13 dc dd 00 c0 43 18 3a 52 d1 54 4c 0e 0c"
+     +"cd 4c 4d 8d 03 95 1a 19 5c 9b 5b dc dd 18 5d 08 13 dc dd 01 01"
+     +"06 80 96 13 d1 54 4c 4c cd 8e 4e 0d 8e 44 91 99 5b 9c dd 19 5c"
+     +"9a db db 9d 18 5a dd 08 13 dc dd 01 00 44 16 c6 93 12 d1 8c 0c"
+     +"0c cd 4c cc ce 43 d5 1a 19 5c 9b 5b dc dd 18 5d 08 15 d9 5c dd"
+     +"01 41 02 a0 9c 92 d1 54 4c 0d 0d 8c cd 8c 0c 04 d1 99 5b 9c dd"
+     +"19 5c 9a db db 9d 18 5a dd 08 15 d9 5c dd 01 40 43 17 d4 92 d1"
+     +"54 4c 0e 0c cd 0e 0e 4d 83 d5 1a 19 5c 9b 5b dc dd 18 5d 08 13"
+     +"9b dc 99 01 40 42 d0 c4 92 d1 54 4c 0d 0d 0e 4c 0c ce 43 95 1a"
+     +"19 5c 9b 5b dc dd 18 5d 08 13 dc dd 01 81 04 26 5e 93 11 54 4c"
+     +"4c 4d 4e 0c 4c 4c c4 d1 99 5b 9c dd 19 5c 9a db db 9d 18 5a dd"
+     +"08 15 d9 5c dd 01 80 43 41 4b 52 d1 54 4c 0e 4e 4c cd 0d 8c 83"
+     +"d5 1a 19 5c 9b 5b dc dd 18 5d 08 15 d9 5c dd 01 c1 03 da 39 13"
+     +"11 54 4c 4c 0d cc ce 4c 4c 44 d1 99 5b 9c dd 19 5c 9a db db 9d"
+     +"18 5a dd 08 15 d9 5c dd 01 c0"),
+     True
    );
 
 end Test_Base64;

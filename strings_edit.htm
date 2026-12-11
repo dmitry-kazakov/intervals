@@ -11,7 +11,7 @@
 <BODY bgcolor="#FFFFFF" link="#0000FF" vlink="#800000">
 <P align="center">
 <BIG><BIG><BIG><B>STRINGS EDIT</B></BIG></BIG><BR>
-<EM>version 3.13</EM><BR>
+<EM>version 3.14</EM><BR>
 by Dmitry A. Kazakov</BIG><BR>
 (<A HREF="mailto:mailbox@dmitry-kazakov.de">mailbox@dmitry-kazakov.de</A>)<br>
 <a href="http://www.dmitry-kazakov.de"><img border="0" src="home.jpg" alt="[Home]" width="40" height="40"></a>
@@ -208,10 +208,10 @@ can be here.</p>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px" colspan="2">Source distribution (any platform)</td>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px; border-top-style:none; border-top-width:medium">&nbsp;</td>
 		<td style="border-bottom-style: solid; border-bottom-width: 1px; border-top-style:none; border-top-width:medium" colspan="2">
-<a href="http://www.dmitry-kazakov.de/ada/strings_3_13.tgz">strings_3_13.tgz</a> (<b>tar</b> + <b>gzip</b>, Windows users may use WinZip)</td>
+<a href="http://www.dmitry-kazakov.de/ada/strings_3_14.tgz">strings_3_14.tgz</a> (<b>tar</b> + <b>gzip</b>, Windows users may use WinZip)</td>
 		<td>&nbsp;</td>
 		<td align="center" colspan="4">
-		<a href="http://www.dmitry-kazakov.de/ada/strings_3_13.tgz">
+		<a href="http://www.dmitry-kazakov.de/ada/strings_3_14.tgz">
  <img src="download.jpg" align=middle alt="[Download]" width="29" height="29"></a></td>
 	</tr>
 </table>
@@ -4772,11 +4772,16 @@ On the basis of this function Boolean-valued comparisons are defined:</p><blockq
 an implementation of <a href="http://tools.ietf.org/html/rfc4648">RFC 4648</a> 
 Base64 encoding. The package provides the 
 declares the following operations:</p><blockquote>
-	<P><tt><font color="#0000FF">function</font> From_Base64 (<b>Text</b> : 
-	String) <font color="#0000FF">return</font> String;</tt></blockquote>
+	<P><tt><font color="#0000FF">function</font> From_Base64<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (<b>&nbsp; Text</b>&nbsp;&nbsp;&nbsp; : 
+	String;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>Relaxed</b> 
+	: Boolean := False<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) <font color="#0000FF">&nbsp;return</font> String;</tt></blockquote>
 <P>This function returns decoded string corresponding to the <b>Text</b> encoded 
 in Base64. The text can be padded using = and ==. Data_Error is propagated on 
-decoding errors.</p><blockquote>
+decoding errors. When <b>Relaxed</b> is true the padding is not checked for 
+consistence and any number of trailing = are allowed.</p><blockquote>
 	<P><tt><font color="#0000FF">function</font> To_Base64 (<b>Text</b> : 
 	String) <font color="#0000FF">return</font> String;</tt></blockquote>
 <P>This function encodes <b>Text</b> in Base64.</p>
@@ -7266,6 +7271,11 @@ The following versions were tested with the compilers:</i>
 	<li><i>GNAT 8-12</i></li>
   </ul>
 <P>
+Changes (11 December&nbsp; 2026) to the version 3.13:<ul>
+	<li>A relaxed padding mode added Strings_Edit.Base64.From_Base64 to work 
+	around broken padding.</li>
+	</ul>
+<P>
 Changes (30 November 2026) to the version 3.12:<ul>
 	<li>The package Strings_Edit.Unbounded_String_Stream provides stream backed 
 	by an unbounded string;</li>
@@ -7647,7 +7657,8 @@ The reason was to reuse a preinstantiated version of Integer_Edit within Float_E
 <b><big><big>12</big></big></b> <big><A href="#12">Standard encodings</A></big><br>
 &nbsp;&nbsp;&nbsp; <a href="#12.1">12.1. Base64 encoding</a><BR>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#12.1.1">12.1.1. Encoding stream</A><BR>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#12.1.2">12.1.2. Decoding stream</A>&nbsp;&nbsp;&nbsp; <a href="#12.2">12.2. Object identifiers</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <A href="#12.1.2">12.1.2. Decoding stream</A><br>
+&nbsp;&nbsp;&nbsp; <a href="#12.2">12.2. Object identifiers</a><br>
 &nbsp;&nbsp;&nbsp; <a href="#12.3">12.3. Distinguished names</a><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <a href="#12.3.1">12.3.1. Construction of distinguished names</a><br>
 &nbsp;&nbsp;&nbsp; <a href="#12.4">12.4. ISO 8601 time and duration</a><hr>

@@ -3,7 +3,7 @@
 --     Strings_Edit.Base64                         Luebeck            --
 --  Implementation                                 Autumn, 2014       --
 --                                                                    --
---                                Last revision :  10:24 29 Nov 2026  --
+--                                Last revision :  17:12 04 Dec 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -96,7 +96,10 @@ package body Strings_Edit.Base64 is
       end case;
    end Flush;
 
-   function From_Base64 (Text : String) return String is
+   function From_Base64
+            (  Text    : String;
+               Relaxed : Boolean := False
+            )  return String is
       Result  : String (1..(Text'Length * 3 + 3) / 4);
       This    : Unsigned_16;
       Accum   : Unsigned_16 := 0;
@@ -121,6 +124,17 @@ package body Strings_Edit.Base64 is
                   exit when Bits = 2;
                elsif Index + 1 = Text'Last then -- 1 byte accumulated
                   exit when Text (Index + 1) = '=' and then Bits = 4;
+               end if;
+               if Relaxed then
+                  for Tail in Index + 1..Text'Last loop
+                     if Text (Tail) /= '=' then
+                        Raise_Exception
+                        (  Data_Error'Identity,
+                           Invalid_Character & Text (Tail) & '''
+                        );
+                     end if;
+                  end loop;
+                  exit;
                end if;
                Raise_Exception
                (  Data_Error'Identity,

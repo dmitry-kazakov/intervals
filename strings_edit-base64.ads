@@ -3,7 +3,7 @@
 --     Strings_Edit.Base64                         Luebeck            --
 --  Interface                                      Autumn, 2014       --
 --                                                                    --
---                                Last revision :  18:40 01 Aug 2019  --
+--                                Last revision :  17:12 04 Dec 2026  --
 --                                                                    --
 --  This  library  is  free software; you can redistribute it and/or  --
 --  modify it under the terms of the GNU General Public  License  as  --
@@ -35,7 +35,8 @@ package Strings_Edit.Base64 is
 --
 -- From_Base64 -- Decode Base64 to plain string
 --
---    Text - To convert
+--    Text    - To convert
+--    Relaxed - Use relaxed padding (too many or too little '='s)
 --
 -- Returns :
 --
@@ -45,7 +46,10 @@ package Strings_Edit.Base64 is
 --
 --    Data_Error - Syntax error
 --
-   function From_Base64 (Text : String) return String;
+   function From_Base64
+            (  Text    : String;
+               Relaxed : Boolean := False
+            )  return String;
 --
 -- To_Base64 -- Encode plain string as Base64
 --
